@@ -6,9 +6,9 @@ Tugas Praktikum Pengembangan Aplikasi Web (PAW) - Pertemuan 6: Pyramid Framework
 
 | Keterangan      | Isi                          |
 | --------------- | ---------------------------- |
-| Nama Lengkap    | **[ISI NAMA LENGKAP]**       |
+| Nama Lengkap    | **Aliefiandra Akbar Syahputra**       |
 | NIM             | 124140076                    |
-| Kelas Praktikum | **[ISI KELAS: RA / RB]**     |
+| Kelas Praktikum | **RA**     |
 
 ## Deskripsi
 
