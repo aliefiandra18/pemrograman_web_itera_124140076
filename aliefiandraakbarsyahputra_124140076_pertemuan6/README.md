@@ -4,23 +4,20 @@ Tugas Praktikum Pengembangan Aplikasi Web (PAW) - Pertemuan 6: Pyramid Framework
 
 ## Identitas Praktikan
 
-| Keterangan      | Isi                          |
-| --------------- | ---------------------------- |
-| Nama Lengkap    | **Aliefiandra Akbar Syahputra**       |
-| NIM             | 124140076                    |
-| Kelas Praktikum | **RA**     |
+| Keterangan      | Isi                      |
+| --------------- | ------------------------ |
+| Nama Lengkap    | ALIEFIANDRA AKBAR SYAHPUTRA      |
+| NIM             | 124140076                |
+| Kelas Praktikum | RA    |
 
 ## Deskripsi
 
-Aplikasi RESTful API berbasis **Pyramid** dengan database **PostgreSQL** untuk
-mengelola data mata kuliah. Prinsip arsitektur yang diterapkan:
+Aplikasi RESTful API berbasis **Pyramid** dengan database **PostgreSQL** untuk mengelola data mata kuliah. Prinsip arsitektur yang diterapkan:
 
-- **Model data (SQLAlchemy ORM)**: model `Matakuliah` dengan method
-  `to_dict()` untuk serialisasi JSON.
-- **Migrasi database (Alembic)**: tabel dibuat lewat berkas revisi.
-- **Routing (URL Dispatch)**: setiap endpoint memakai predikat
-  `request_method`.
-- **View controller CRUD**: validasi input dan status HTTP 200, 400, 404.
+- **Model data (SQLAlchemy ORM)**: model `Matakuliah` dengan method `to_dict()` untuk serialisasi JSON.
+- **Migrasi database (Alembic)**: pembuatan tabel dikelola melalui berkas revisi.
+- **Routing (URL Dispatch)**: setiap endpoint menggunakan predikat `request_method`.
+- **View controller CRUD**: validasi input dan respons status HTTP 200, 400, dan 404.
 
 ## Struktur Direktori
 
@@ -31,7 +28,7 @@ aliefiandraakbarsyahputra_124140076_pertemuan6/
 ├── alembic.ini
 ├── run.py                          # menjalankan server
 ├── api_test.http                   # kumpulan request pengujian
-├── screenshots/                    # bukti pengujian cURL/Postman
+├── screenshots/                    # bukti pengujian
 └── pyramid_mahasiswa/
     ├── __init__.py                 # fungsi main() aplikasi
     ├── config.py                   # URL koneksi database
@@ -42,13 +39,13 @@ aliefiandraakbarsyahputra_124140076_pertemuan6/
     │   └── versions/
     │       └── 20261130_create_matakuliah_table.py
     ├── models/
-    │   ├── __init__.py             # registrasi model + session database
-    │   ├── meta.py
+    │   ├── __init__.py             # registrasi model dan session database
+    │   ├── meta.py                 # Base untuk model ORM
     │   └── matakuliah.py           # model Matakuliah
     ├── scripts/
     │   └── initialize_db.py        # seeding data awal
     └── views/
-        └── matakuliah.py           # view CRUD
+        └── matakuliah.py           # view controller CRUD
 ```
 
 ## Model Data
@@ -65,35 +62,32 @@ Tabel `matakuliah`:
 
 ## Daftar Endpoint
 
-| Method   | URL                    | Keterangan                    | Status        |
-| -------- | ---------------------- | ----------------------------- | ------------- |
-| `GET`    | `/api/matakuliah`      | Daftar seluruh mata kuliah    | 200           |
-| `GET`    | `/api/matakuliah/{id}` | Detail mata kuliah            | 200, 404      |
-| `POST`   | `/api/matakuliah`      | Menambah mata kuliah          | 200, 400      |
-| `PUT`    | `/api/matakuliah/{id}` | Memperbarui mata kuliah       | 200, 400, 404 |
-| `DELETE` | `/api/matakuliah/{id}` | Menghapus mata kuliah         | 200, 404      |
+| Method   | URL                    | Keterangan              | Status        |
+| -------- | ---------------------- | ----------------------- | ------------- |
+| `GET`    | `/api/matakuliah`      | Daftar seluruh mata kuliah | 200        |
+| `GET`    | `/api/matakuliah/{id}` | Detail mata kuliah      | 200, 404      |
+| `POST`   | `/api/matakuliah`      | Menambah mata kuliah    | 200, 400      |
+| `PUT`    | `/api/matakuliah/{id}` | Memperbarui mata kuliah | 200, 400, 404 |
+| `DELETE` | `/api/matakuliah/{id}` | Menghapus mata kuliah   | 200, 404      |
 
 Aturan validasi:
 
-- `POST` mewajibkan `kode_mk`, `nama_mk`, `sks`, `semester`. Jika ada yang
-  kosong atau tidak dikirim, server mengembalikan **400**.
-- `sks` dan `semester` harus bilangan bulat **lebih dari 0** (nol, negatif,
-  desimal, dan teks ditolak dengan **400**).
-- `kode_mk` harus unik. Kode yang sudah ada ditolak dengan **400**.
-- `PUT` bersifat parsial: hanya field yang dikirim yang diubah.
+- `POST` mewajibkan `kode_mk`, `nama_mk`, `sks`, dan `semester`. Jika ada yang kosong atau tidak dikirim, server mengembalikan **400**.
+- `sks` dan `semester` harus bilangan bulat **lebih dari 0**. Nilai nol, negatif, desimal, dan teks ditolak dengan **400**.
+- `kode_mk` harus unik. Kode yang sudah terdaftar ditolak dengan **400**.
+- `PUT` bersifat parsial: hanya field yang dikirim yang diubah, dengan aturan validasi yang sama.
 - ID yang tidak ada atau bukan angka menghasilkan **404**.
-- Respons error berbentuk `{"error": "pesan kesalahan"}`.
+- Respons error selalu berbentuk `{"error": "pesan kesalahan"}`.
 
 ## Instalasi dan Menjalankan
 
-Prasyarat: Python 3.10+ dan PostgreSQL. Semua perintah dijalankan dari folder
-yang berisi `run.py` dan `alembic.ini`.
+Prasyarat: Python 3.10 atau lebih baru, dan PostgreSQL.
+
+Semua perintah dijalankan dari folder yang berisi `run.py` dan `alembic.ini`.
 
 ### 1. Buat database PostgreSQL
 
-Buka **SQL Shell (psql)**, tekan Enter pada setiap pertanyaan (Server,
-Database, Port, Username) lalu isi password `postgres`. Setelah muncul prompt
-`postgres=#`, jalankan satu per satu:
+Buat database dan user lewat pgAdmin 4 atau psql:
 
 ```sql
 CREATE DATABASE pyramid_mahasiswa;
@@ -103,8 +97,7 @@ GRANT ALL PRIVILEGES ON DATABASE pyramid_mahasiswa TO pyramid_user;
 GRANT ALL ON SCHEMA public TO pyramid_user;
 ```
 
-Jika user, password, atau nama database berbeda, ubah `DATABASE_URL` pada
-`pyramid_mahasiswa/config.py`.
+Jika user, password, atau nama database berbeda, ubah `DATABASE_URL` pada `pyramid_mahasiswa/config.py`.
 
 ### 2. Virtual environment dan dependensi
 
@@ -127,10 +120,9 @@ python -m alembic upgrade head
 python -m pyramid_mahasiswa.scripts.initialize_db
 ```
 
-Menambahkan 4 mata kuliah (`IF2110`, `IF3140`, `IF2120`, `IF3130`). Aman
-dijalankan berulang kali.
+Perintah ini menambahkan 4 mata kuliah (`IF2110`, `IF3140`, `IF2120`, `IF3130`). Aman dijalankan berulang kali karena data yang sudah ada dilewati.
 
-### 5. Jalankan server
+### 5. Menjalankan server
 
 ```bash
 python run.py
@@ -138,10 +130,9 @@ python run.py
 
 Server berjalan di `http://localhost:6543`. Hentikan dengan `Ctrl+C`.
 
-## Pengujian dengan cURL
+## Pengujian
 
-Jalankan di terminal kedua. Pengguna Windows PowerShell gunakan `curl.exe`
-(bukan `curl`).
+Pengujian dilakukan dengan cURL (jalankan di terminal kedua saat server aktif). Pengguna Windows PowerShell menggunakan `curl.exe`.
 
 **1. GET semua mata kuliah (200)**
 
@@ -175,7 +166,7 @@ curl -i -X POST http://localhost:6543/api/matakuliah -H "Content-Type: applicati
 
 ![POST sukses](screenshots/04-post.png)
 
-**5. POST data tidak lengkap (400)**
+**5. POST tanpa kode_mk (400)**
 
 ```bash
 curl -i -X POST http://localhost:6543/api/matakuliah -H "Content-Type: application/json" -d '{"nama_mk": "Tanpa Kode", "sks": 3, "semester": 2}'
@@ -191,7 +182,7 @@ curl -i -X POST http://localhost:6543/api/matakuliah -H "Content-Type: applicati
 
 ![POST sks 0](screenshots/06-post-sks-invalid.png)
 
-**7. PUT memperbarui (200)**
+**7. PUT memperbarui data (200)**
 
 ```bash
 curl -i -X PUT http://localhost:6543/api/matakuliah/1 -H "Content-Type: application/json" -d '{"nama_mk": "Pemrograman Web Lanjut", "sks": 4}'
@@ -221,18 +212,16 @@ Contoh respons `GET /api/matakuliah/1`:
 {"matakuliah": {"id": 1, "kode_mk": "IF2110", "nama_mk": "Pemrograman Web", "sks": 3, "semester": 3}}
 ```
 
-Catatan Windows: body JSON di PowerShell/CMD memakai tanda kutip ganda yang
-di-escape, contoh:
+Catatan Windows PowerShell: body JSON memakai tanda kutip yang di-escape, contoh:
 
 ```bash
 curl.exe -i -X POST http://localhost:6543/api/matakuliah -H "Content-Type: application/json" -d "{\"kode_mk\":\"IF4010\",\"nama_mk\":\"Kecerdasan Buatan\",\"sks\":3,\"semester\":6}"
 ```
 
-Alternatif: buka `api_test.http` di VS Code (ekstensi **REST Client**) lalu
-klik *Send Request*, atau gunakan Postman.
+Alternatif: buka `api_test.http` di VS Code dengan ekstensi **REST Client**, lalu klik *Send Request* pada setiap blok.
 
 ## Catatan
 
-- Respons sukses memakai status `200 OK` sesuai ketentuan tugas.
-- Folder `venv/` dan cache Python tidak diunggah karena ada di `.gitignore`.
+- Respons sukses menggunakan status `200 OK` sesuai ketentuan tugas.
+- Folder `venv/` dan cache Python tidak diunggah karena sudah tercantum di `.gitignore`.
 - Kredensial pada `config.py` hanya untuk pengembangan lokal.
