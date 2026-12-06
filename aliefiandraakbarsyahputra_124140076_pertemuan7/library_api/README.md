@@ -63,8 +63,28 @@ Server berjalan di `http://localhost:6543`.
 python -m pytest tests/test_library.py -v
 ```
 
-## Screenshot
-Tambahkan screenshot berikut:
-1. Respons `GET /api/v1/books` dengan objek `category` di dalamnya.
-2. Respons `POST` yang berhasil (201) dan `POST` ISBN duplikat (400).
-3. Output `pytest` dengan 4 test PASSED.
+## Hasil Pengujian
+
+### 1. Unit test (pytest)
+![pytest](screenshots/01-pytest.png)
+
+### 2. GET daftar kategori
+![GET categories](screenshots/02-get-categories.png)
+
+### 3. GET daftar buku (dengan objek category)
+![GET books](screenshots/03-get-books.png)
+
+### 4. POST kategori baru
+![POST category](screenshots/04-post-category.png)
+
+### 5. POST buku baru
+![POST book](screenshots/05-post-book.png)
+
+### 6. PUT update buku
+![PUT book](screenshots/06-put-book.png)
+
+### 7. Validasi, aturan bisnis, dan DELETE buku
+![Validasi dan DELETE](screenshots/07-validasi-dan-delete.png)
+
+### 8. GET buku setelah DELETE
+![GET books after delete](screenshots/08-get-books-after-delete.png)
