@@ -1,60 +1,70 @@
-# LibraryAPI
+# LibraryAPI - Pertemuan 7 PAW
 
-## Getting Started
+**Nama:** Aliefiandra Akbar Syahputra
+**NIM:** 124140076
 
-- Change directory into your newly created project if not already there. Your
-  current directory should be the same as this `README.md` file and `pyproject.toml`.
+## Deskripsi
+REST API perpustakaan menggunakan Pyramid, SQLAlchemy, Alembic, Marshmallow, dan PostgreSQL.
 
-  ```
-  cd library_api
-  ```
+## Relasi Model
+- `Category` (1) ke `Book` (banyak). Kolom `books.category_id` adalah foreign key ke `categories.id`.
+- Kategori yang masih memiliki buku tidak dapat dihapus.
 
-- Create a Python virtual environment, if not already created.
+## Instalasi
+Jalankan dari folder `library_api`:
 
-  ```
-  python3 -m venv env
-  ```
+```bash
+py -3.12 -m venv ..\venv
+..\venv\Scripts\activate
+python -m pip install -e ".[testing]"
+python -m pip install "sqlalchemy>=2.0.31" "psycopg2-binary>=2.9.10" python-dotenv "marshmallow>=3.19.0,<4.0.0"
+```
 
-- Upgrade packaging tools, if necessary.
+## Konfigurasi `.env`
+Buat file `.env` di folder `library_api` (sejajar `development.ini`):
 
-  ```
-  env/bin/pip install --upgrade pip
-  ```
+```ini
+DB_USER=postgres
+DB_PASSWORD=isi_password_anda
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=library_api_db
+```
 
-- Install the project in editable mode with its testing requirements.
+Buat database `library_api_db` di PostgreSQL terlebih dahulu.
 
-  ```
-  env/bin/pip install -e ".[testing]"
-  ```
+## Migrasi dan Seeding
 
-- Initialize and upgrade the database using Alembic.
+```bash
+python -m alembic -c development.ini upgrade head
+python -m library_api.scripts.initialize_db
+```
 
-    - Generate your first revision.
+## Menjalankan Server
 
-      ```
-      env/bin/alembic -c development.ini revision --autogenerate -m "init"
-      ```
+```bash
+python -m pyramid.scripts.pserve development.ini
+```
 
-    - Upgrade to that revision.
+Server berjalan di `http://localhost:6543`.
 
-      ```
-      env/bin/alembic -c development.ini upgrade head
-      ```
+## Endpoint
 
-- Load default data into the database using a script.
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET, POST | `/api/v1/categories` | Daftar atau tambah kategori |
+| GET, PUT, DELETE | `/api/v1/categories/{id}` | Detail, ubah, atau hapus kategori |
+| GET, POST | `/api/v1/books` | Daftar atau tambah buku |
+| GET, PUT, DELETE | `/api/v1/books/{id}` | Detail, ubah, atau hapus buku |
 
-  ```
-  env/bin/initialize_library_api_db development.ini
-  ```
+## Menjalankan Test
 
-- Run your project's tests.
+```bash
+python -m pytest tests/test_library.py -v
+```
 
-  ```
-  env/bin/pytest
-  ```
-
-- Run your project.
-
-  ```
-  env/bin/pserve development.ini
-  ```
+## Screenshot
+Tambahkan screenshot berikut:
+1. Respons `GET /api/v1/books` dengan objek `category` di dalamnya.
+2. Respons `POST` yang berhasil (201) dan `POST` ISBN duplikat (400).
+3. Output `pytest` dengan 4 test PASSED.
